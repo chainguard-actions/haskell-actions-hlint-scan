@@ -1,3 +1,0 @@
-# Custom HLint hints configuration for testing
-- ignore: {name: "Use camelCase"}
-- ignore: {name: "Redundant bracket"}

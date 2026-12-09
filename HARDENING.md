@@ -4,7 +4,7 @@
 
 > This file was generated automatically by the hardening agent.
 
-**Policy SHA:** `d636be7e43ef829af6e853da6b3c7566db9f72fe`
+**Policy SHA:** `374911c4be584df24e6da57af2d990570ef0f859`
 
 **Test Policy SHA:** `843adf9e4b8f85d0c08b27b9d0b09dd094b54702`
 
@@ -16,34 +16,43 @@ Action **haskell-actions--hlint-scan/v1.3.0** was hardened automatically. 2 find
 
 ### unpinned-uses (severity: high)
 
-The action.yaml Docker image reference uses a mutable tag (`v1.3.0`) instead of an immutable SHA digest. This means the image could be silently replaced with a different (potentially malicious) version. The failing reference is: `image: docker://ghcr.io/haskell-actions/hlint-scan:v1.3.0`. It should be pinned to a SHA digest, e.g. `image: ghcr.io/haskell-actions/hlint-scan@sha256:<64-hex-char-digest> # v1.3.0`.
+action.yaml runs.image references a mutable Docker image tag instead of a SHA digest: `image: docker://ghcr.io/haskell-actions/hlint-scan:v1.3.0`. Pin it to a digest (ghcr.io/haskell-actions/hlint-scan@sha256:<digest> # v1.3.0).
 
 Locations:
 
-- `action.yaml:55`
+- `action.yaml:50`
 
-### broad-permissions (severity: medium)
+### prior-fix (severity: high)
 
-Multiple workflow files set `permissions: read-all` at the top level. This grants overly broad read access across all scopes and should be replaced with specific minimal permissions (e.g. `contents: read`, `security-events: write`, etc.) scoped to what each workflow actually needs. Affected files: build.yaml, coverage.yaml, dependency.yaml, hlint.yaml, ormolu.yaml, release.yaml, scorecard.yaml, stale.yaml.
+Carried forward from this version's previous harden, which fixed it; fix it again unless the code no longer has the problem. The previous harden changed action.yaml without recording a finding for it, and this analysis reported nothing there. Re-apply its security changes unless the code no longer needs them. The previous patch:
+```diff
+diff --git a/action.yaml b/action.yaml
+index 21de709..6041db2 100644
+--- a/action.yaml
++++ b/action.yaml
+@@ -47,7 +47,7 @@ outputs:
+ 
+ runs:
+   using: docker
+-  image: docker://ghcr.io/haskell-actions/hlint-scan:v1.3.0
++  image: docker://ghcr.io/haskell-actions/hlint-scan:v1.3.0@sha256:2191ddbe3ed0d0e4eadaa5a23fc52f29d2de8982b05d29acf662e40e2b8bbed3
+   args:
+     - binary=${{ inputs.binary }}
+     - path=${{ inputs.path }}
+
+```
 
 Locations:
 
-- `.github/workflows/build.yaml:2`
-- `.github/workflows/coverage.yaml:2`
-- `.github/workflows/dependency.yaml:2`
-- `.github/workflows/hlint.yaml:2`
-- `.github/workflows/ormolu.yaml:2`
-- `.github/workflows/release.yaml:3`
-- `.github/workflows/scorecard.yaml:19`
-- `.github/workflows/stale.yaml:12`
+- `action.yaml`
 
 ## Iteration Notes
 
 ### Iteration 1
 
-**Fixes applied:** unpinned-uses, broad-permissions
+**Fixes applied:** unpinned-uses, prior-fix
 
 **Notes:**
 
-Fixed two findings: (1) Pinned the Docker image in action.yaml from mutable tag v1.3.0 to immutable digest sha256:2191ddbe3ed0d0e4eadaa5a23fc52f29d2de8982b05d29acf662e40e2b8bbed3, preserving the docker:// scheme and tag inline. (2) Replaced `permissions: read-all` in all 8 workflow files with minimal specific permissions: build.yaml and coverage.yaml get `contents: read`; dependency.yaml gets `contents: read` + `pull-requests: read`; hlint.yaml, ormolu.yaml, release.yaml, and scorecard.yaml get `contents: read` (job-level permissions handle the rest); stale.yaml gets `permissions: {}` since all needed permissions are already at the job level.
+Pinned runs.image in action.yaml to docker://ghcr.io/haskell-actions/hlint-scan:v1.3.0@sha256:2191ddbe3ed0d0e4eadaa5a23fc52f29d2de8982b05d29acf662e40e2b8bbed3. The digest came from a registry lookup and matches the previous harden. The docker:// scheme and the inline tag are unchanged. The Docker args are left as upstream wrote them.
 
