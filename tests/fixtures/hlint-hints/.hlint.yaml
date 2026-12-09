@@ -1,3 +1,0 @@
-# HLint configuration file
-- ignore: {name: "Redundant do"}
-- ignore: {name: "Use camelCase"}
